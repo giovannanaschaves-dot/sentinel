@@ -1,0 +1,133 @@
+@api = http://localhost:8080/api
+@id = 1
+
+###############################################
+# ANALISTAS
+###############################################
+
+### Listar analistas
+GET {{api}}/analistas
+
+### Consultar analista por ID
+GET {{api}}/analistas/1
+
+### Cadastrar analista
+POST {{api}}/analistas
+Content-Type: application/json
+
+{
+  "nome": "Diego Rocha",
+  "email": "diego.rocha@sentinel.com"
+}
+
+### ERRO 400 - nome vazio e e-mail inválido
+POST {{api}}/analistas
+Content-Type: application/json
+
+{
+  "nome": "",
+  "email": "email-invalido"
+}
+
+### ERRO 422 - e-mail já cadastrado
+POST {{api}}/analistas
+Content-Type: application/json
+
+{
+  "nome": "Ana Duplicada",
+  "email": "ana.souza@sentinel.com"
+}
+
+### ERRO 422 - excluir analista que possui incidentes
+DELETE {{api}}/analistas/1
+
+### ERRO 404 - analista inexistente
+GET {{api}}/analistas/999
+
+###############################################
+# INCIDENTES
+###############################################
+
+### Listar incidentes (cada um traz o analista junto)
+GET {{api}}/incidentes
+
+### Consultar incidente por ID
+GET {{api}}/incidentes/{{id}}
+
+### Cadastrar incidente
+POST {{api}}/incidentes
+Content-Type: application/json
+
+{
+  "titulo": "Acesso suspeito",
+  "descricao": "Tentativas de acesso fora do horário comercial.",
+  "categoria": "ACESSO_NAO_AUTORIZADO",
+  "severidade": "ALTA",
+  "status": "ABERTO",
+  "origem": "Monitoramento",
+  "analistaId": 2
+}
+
+### Atualizar completamente (trocando o analista)
+PUT {{api}}/incidentes/{{id}}
+Content-Type: application/json
+
+{
+  "titulo": "Acesso não autorizado",
+  "descricao": "Credenciais acessadas sem permissão.",
+  "categoria": "ATIVIDADE_SUSPEITA",
+  "severidade": "CRITICA",
+  "status": "EM_ANALISE",
+  "origem": "EDR",
+  "detalhesResolucao": null,
+  "analistaId": 3
+}
+
+### Atualizar parcialmente e resolver
+PATCH {{api}}/incidentes/{{id}}
+Content-Type: application/json
+
+{
+  "status": "RESOLVIDO",
+  "detalhesResolucao": "Senha redefinida e sessão encerrada."
+}
+
+### Excluir incidente
+DELETE {{api}}/incidentes/{{id}}
+
+### ERRO 400 - campos obrigatórios ausentes (inclusive analistaId)
+POST {{api}}/incidentes
+Content-Type: application/json
+
+{
+  "titulo": "abc",
+  "descricao": "",
+  "severidade": "ALTA",
+  "status": "ABERTO"
+}
+
+### ERRO 422 - analista inexistente
+POST {{api}}/incidentes
+Content-Type: application/json
+
+{
+  "titulo": "Teste de analista",
+  "descricao": "Analista informado não existe.",
+  "categoria": "OUTRO",
+  "severidade": "BAIXA",
+  "status": "ABERTO",
+  "analistaId": 999
+}
+
+### ERRO 422 - resolvido sem detalhes da resolução
+POST {{api}}/incidentes
+Content-Type: application/json
+
+{
+  "titulo": "Malware identificado",
+  "descricao": "Arquivo malicioso detectado na estação.",
+  "categoria": "MALWARE",
+  "severidade": "ALTA",
+  "status": "RESOLVIDO",
+  "analistaId": 1
+}

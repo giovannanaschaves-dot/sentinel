@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel — Gestão de Incidentes de Segurança</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-logo">◆</span>
+        <div>
+            <strong>Sentinel</strong>
+            <small>Security Incident Management</small>
+        </div>
+    </div>
+
+    <nav class="tabs">
+        <button class="tab ativa" data-view="incidentes">Incidentes</button>
+        <button class="tab" data-view="analistas">Analistas</button>
+    </nav>
+
+    <span id="api-status" class="api-status">Conectando…</span>
+</header>
+
+<main>
+    <!-- ============ TELA DE INCIDENTES ============ -->
+    <section id="view-incidentes" class="view">
+        <div class="kpis">
+            <div class="kpi"><span>Total de incidentes</span><strong id="kpi-total">–</strong></div>
+            <div class="kpi"><span>Abertos</span><strong id="kpi-abertos">–</strong></div>
+            <div class="kpi"><span>Em análise</span><strong id="kpi-analise">–</strong></div>
+            <div class="kpi kpi-alerta"><span>Críticos não resolvidos</span><strong id="kpi-criticos">–</strong></div>
+        </div>
+
+        <div class="toolbar">
+            <input type="search" id="busca" placeholder="Buscar por título ou analista…">
+            <select id="filtro-status">
+                <option value="">Todos os status</option>
+            </select>
+            <button class="btn btn-primario" id="btn-novo">+ Novo incidente</button>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Categoria</th>
+                    <th>Severidade</th>
+                    <th>Status</th>
+                    <th>Analista responsável</th>
+                    <th>Atualizado em</th>
+                    <th class="col-acoes">Ações</th>
+                </tr>
+                </thead>
+                <tbody id="tabela-incidentes"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ============ TELA DE ANALISTAS ============ -->
+    <section id="view-analistas" class="view oculto">
+        <div class="grid-analistas">
+            <div class="card card-form">
+                <h2>Cadastrar analista</h2>
+                <form id="form-analista" novalidate>
+                    <div class="alerta-form" hidden></div>
+                    <div class="campo">
+                        <label for="analista-nome">Nome</label>
+                        <input id="analista-nome" name="nome" type="text" placeholder="Ex.: Ana Souza">
+                        <small class="erro-campo" data-erro="nome"></small>
+                    </div>
+                    <div class="campo">
+                        <label for="analista-email">E-mail</label>
+                        <input id="analista-email" name="email" type="text" placeholder="ana.souza@empresa.com">
+                        <small class="erro-campo" data-erro="email"></small>
+                    </div>
+                    <button type="submit" class="btn btn-primario" id="btn-salvar-analista">Cadastrar</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Incidentes</th>
+                        <th class="col-acoes">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tabela-analistas"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ============ FORMULÁRIO DE INCIDENTE (cadastro / edição) ============ -->
+<dialog id="dialog-incidente">
+    <form id="form-incidente" novalidate>
+        <header class="dialog-header">
+            <h2 id="titulo-dialog">Novo incidente</h2>
+            <button type="button" class="btn-fechar" data-fechar aria-label="Fechar">×</button>
+        </header>
+
+        <div class="alerta-form" hidden></div>
+
+        <div class="campo">
+            <label for="titulo">Título *</label>
+            <input id="titulo" name="titulo" type="text" placeholder="Resumo do incidente (5 a 120 caracteres)">
+            <small class="erro-campo" data-erro="titulo"></small>
+        </div>
+
+        <div class="campo">
+            <label for="descricao">Descrição *</label>
+            <textarea id="descricao" name="descricao" rows="3" placeholder="O que aconteceu? (até 1.000 caracteres)"></textarea>
+            <small class="erro-campo" data-erro="descricao"></small>
+        </div>
+
+        <div class="linha-3">
+            <div class="campo">
+                <label for="categoria">Categoria *</label>
+                <select id="categoria" name="categoria"></select>
+                <small class="erro-campo" data-erro="categoria"></small>
+            </div>
+            <div class="campo">
+                <label for="severidade">Severidade *</label>
+                <select id="severidade" name="severidade"></select>
+                <small class="erro-campo" data-erro="severidade"></small>
+            </div>
+            <div class="campo">
+                <label for="status">Status *</label>
+                <select id="status" name="status"></select>
+                <small class="erro-campo" data-erro="status"></small>
+            </div>
+        </div>
+
+        <div class="linha-2">
+            <div class="campo">
+                <label for="analistaId">Analista responsável *</label>
+                <select id="analistaId" name="analistaId"></select>
+                <small class="erro-campo" data-erro="analistaId"></small>
+            </div>
+            <div class="campo">
+                <label for="origem">Origem</label>
+                <input id="origem" name="origem" type="text" placeholder="Ex.: SIEM, Antivírus, Usuário">
+                <small class="erro-campo" data-erro="origem"></small>
+            </div>
+        </div>
+
+        <div class="campo">
+            <label for="detalhesResolucao">Detalhes da resolução <span id="dica-resolucao" class="dica"></span></label>
+            <textarea id="detalhesResolucao" name="detalhesResolucao" rows="2" placeholder="Como o incidente foi tratado?"></textarea>
+            <small class="erro-campo" data-erro="detalhesResolucao"></small>
+        </div>
+
+        <footer class="dialog-footer">
+            <button type="button" class="btn btn-secundario" data-fechar>Cancelar</button>
+            <button type="submit" class="btn btn-primario" id="btn-salvar">Salvar</button>
+        </footer>
+    </form>
+</dialog>
+
+<!-- ============ CONFIRMAÇÃO DE EXCLUSÃO ============ -->
+<dialog id="dialog-confirmar" class="dialog-pequeno">
+    <h2>Confirmar exclusão</h2>
+    <p id="confirmar-texto"></p>
+    <footer class="dialog-footer">
+        <button type="button" class="btn btn-secundario" data-fechar>Cancelar</button>
+        <button type="button" class="btn btn-perigo" id="btn-confirmar">Excluir</button>
+    </footer>
+</dialog>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
